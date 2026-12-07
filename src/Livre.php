@@ -49,14 +49,15 @@ class Livre{
         }
 
         $this->disponible = true;
+        echo "Le livre a bien été rendu<br>";
     }
 
     public function __toString() : string
     {
         if($this->disponible){
-            return $this->titre.' '.$this->auteur.'[Disponible]';
+            return $this->titre.' - '.$this->auteur.'[Disponible]';
         }else{
-           return $this->titre.' '.$this->auteur.'[emprunté]';
+           return $this->titre.' - '.$this->auteur.'[emprunté]';
         }
     
     }
