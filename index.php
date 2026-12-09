@@ -1,9 +1,9 @@
 <?php
 declare(strict_types=1);
+require __DIR__ . '/vendor/autoload.php';
 
-spl_autoload_register(function (string $classe): void {
-require_once __DIR__ . '/src/' . $classe . '.php';
-});
+ use Mediatheque\Model\{Document, Livre,LivreNumerique, Dvd, Magazine,
+Membre};
 
 try{
 $documents = [

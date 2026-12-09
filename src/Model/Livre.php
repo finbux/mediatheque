@@ -1,11 +1,13 @@
 <?php 
 declare(strict_types=1);
 
-require_once __DIR__ . '/Document.php';
+namespace Mediatheque\Model;
 
 //Livre étend de la classe abstraite Document
 class Livre extends Document{    
-      
+   public const DUREE_PRET = 21;
+   public const PREFIXE = 'LIV';
+
   //champs obligatoire lors de l'instanciation
    public function __construct(
     string $titre,
@@ -21,12 +23,7 @@ class Livre extends Document{
    {
       return 'Livre';
    }
-   //On definit la classe abstraite
-   public function dureePret(): int
-   {
-        return 21;
-   }
-
+   
     public function getAuteur()
     {
        return $this->auteur;
@@ -39,7 +36,7 @@ class Livre extends Document{
 
     public function __toString(): string
     {
-        return $this->getTitre() . ' — ' . $this->auteur . ' ' . $this->libelleStatut();
+        return $this->getTitre() . ' — ' . $this->auteur . ' ' . $this->getStatut()->label();
     }
 
 }

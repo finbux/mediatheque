@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/Document.php';
+namespace Mediatheque\Model;
 
 class LivreNumerique extends Livre{
     

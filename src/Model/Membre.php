@@ -1,7 +1,8 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/Empruntable.php';
-
+namespace Mediatheque\Model;
+use InvalidArgumentException;
+use LogicException;
 
 class Membre{
 

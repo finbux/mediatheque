@@ -1,0 +1,17 @@
+{
+    "name": "lassonjeremy/mediatheque",
+     "autoload": {
+        "psr-4": {
+            "Mediatheque\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "LASSON Jérémy",
+            "email": "finbux@gmail.com"
+        }
+    ],
+    "require": {
+        
+    }
+}

@@ -1,9 +1,12 @@
 <?php
 declare(strict_types=1);
+namespace Mediatheque\Model;
 
-require_once __DIR__.'/Document.php';
+
 
 class Dvd extends Document{
+   public const DUREE_PRET = 7;
+    public const PREFIXE = 'DVD';
 
     //à l'instanciation on definir les champs suivants :
 	public function __construct(string $titre,private string $realisateur,private int $dureeMinutes)
@@ -24,17 +27,10 @@ class Dvd extends Document{
       return 'DVD';
    }
 
-    #[Override]
-    //On définit la durée obligatoirement
-    public function dureePret(): int
-    {
-        return 7;
-    }
-    
     public function __toString(): string
     {
         return $this->getTitre() . ' — ' . $this->realisateur . ', '
-            . $this->dureeMinutes . ' min ' . $this->libelleStatut();
+            . $this->dureeMinutes . ' min ' . $this->getStatut()->label();
     }
 
 

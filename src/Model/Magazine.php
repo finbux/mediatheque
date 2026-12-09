@@ -1,9 +1,10 @@
 <?php
 declare(strict_types=1);
-
-require_once __DIR__.'/Document.php';
+namespace Mediatheque\Model;
 
 class Magazine extends Document{
+    public const DUREE_PRET = 3;
+    public const PREFIXE = "LIV";
 
     public function __construct(string $titre,private int $numero){
         Parent::__construct($titre);
@@ -14,19 +15,14 @@ class Magazine extends Document{
    {
       return 'Magazine';
    }
-    #[Override]
-    public function dureePret(): int
-    {
-        return 3;
-    }
-
+    
     public function getNumero(): Int{
         return $this->numero;
     }
 
     public function __toString(): string
     {
-        return $this->getTitre() . ' n° ' . $this->numero . ' ' . $this->libelleStatut();
+        return $this->getTitre() . ' n° ' . $this->numero . ' ' . $this->getStatut()->label();
     }
 
 }
