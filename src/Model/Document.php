@@ -2,9 +2,11 @@
 declare(strict_types=1);
 namespace Mediatheque\Model;
 
-use LogicException;
+use DateTimeInterface;
 use InvalidArgumentException;
-
+use Mediatheque\Exception\DocumentIndisponibleException;
+use Mediatheque\Exception\DonneesInvalidesException;
+use Mediatheque\Exception\EmpruntDejaRenduException;
 
 //Classe abstraite qui ne peut pas etre instancier,
 //Les classes filles s'en serviront de base commune
@@ -22,7 +24,7 @@ use Horodate;
     public function __construct(private string $titre)
     {
         if (trim($titre) === '') {
-                throw new InvalidArgumentException('Le titre ne peut pas être vide.');
+                throw new DonneesInvalidesException('Le titre ne peut pas être vide.');
             }
         
             //Utilisation du trait horodate
@@ -33,7 +35,7 @@ use Horodate;
     public function emprunter() : void
         {
             if ($this->statut->estEmprunte()){
-                throw new LogicException("Déja Emprunté");
+                throw new DocumentIndisponibleException();
             }
 
             $this->statut = Statut::Emprunte;
@@ -41,8 +43,9 @@ use Horodate;
 
     public function rendre() : void
     {
+
         if (!$this->statut->estEmprunte()){
-            throw new LogicException("Déja rendu");
+           // throw new EmpruntDejaRenduException();
         }
 
         $this->statut = Statut::Disponible;
@@ -95,7 +98,7 @@ use Horodate;
                 $donnees['numero']
             ),
 
-            default => throw new InvalidArgumentException(
+            default => throw new DonneesInvalidesException(
             'Type de document inconnu : ' . $type
             ),
         };

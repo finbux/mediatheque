@@ -1,8 +1,9 @@
 <?php
 declare(strict_types=1);
 namespace Mediatheque\Model;
-use InvalidArgumentException;
-use LogicException;
+
+use Mediatheque\Exception\DonneesInvalidesException;
+use Mediatheque\Exception\LimiteEmpruntsException;
 
 class Membre{
 
@@ -10,7 +11,7 @@ class Membre{
 private array $emprunts = [];
 
 //Emprunt max par un membre
-private const MAX_EMPRUNTS = 3;
+public const MAX_EMPRUNTS = 3;
 
 public function __construct(
     private string $nom,
@@ -19,7 +20,10 @@ public function __construct(
 ){
     //On vérifie si le mail est valide
     if(!filter_var($email,FILTER_VALIDATE_EMAIL)){
-        throw new InvalidArgumentException("Mail invalide  <br>");
+        throw new DonneesInvalidesException("Mail invalide");
+    }
+    if($nom == ''){
+        throw new DonneesInvalidesException("Le nom ne peut pas etre vide");
     }
 
 }
@@ -27,7 +31,7 @@ public function __construct(
 public function ajouterEmprunt(Empruntable $e):void{
     //On verifie si le tab emprunt ne comporte pas 3 éléments
         if(count($this->emprunts) >= self::MAX_EMPRUNTS){
-             throw new LogicException("Nombre maximum d'emprunts atteint. <br>");
+             throw new LimiteEmpruntsException("Nombre maximum d'emprunts atteint.");
         }
 
         //On empreinte le document
@@ -43,7 +47,7 @@ public function retirerEmprunt(Empruntable $e)
 
     //Si il le trouve pas on avertit l'utilisateur
     if ($index === false) {
-        throw new LogicException("Ce livre n'est pas emprunté par ce membre. <br>");
+        throw new DonneesInvalidesException("Ce livre n'est pas emprunté par ce membre");
     }
     //On supprime du tableau emprunt
     unset($this->emprunts[$index]);
@@ -51,6 +55,11 @@ public function retirerEmprunt(Empruntable $e)
     $this->emprunts = array_values($this->emprunts);
     //On met a jour le statut disponible
     $e->rendre();
+}
+
+public function peutEmprunter(): bool
+{
+    return $this->nombreEmprunts() < self::MAX_EMPRUNTS;
 }
 
 public function getEmprunts(): array{

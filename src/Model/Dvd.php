@@ -2,7 +2,7 @@
 declare(strict_types=1);
 namespace Mediatheque\Model;
 
-
+use Mediatheque\Exception\DonneesInvalidesException;
 
 class Dvd extends Document{
    public const DUREE_PRET = 7;
@@ -17,7 +17,7 @@ class Dvd extends Document{
         //La durée du film doit être entre 1 et 600 minutes
         if($dureeMinutes < 1 || $dureeMinutes > 600)
         {
-            throw New InvalidArgumentException('La durée d\'un film doit etre comprise 
+            throw New DonneesInvalidesException('La durée d\'un film doit etre comprise 
             entre 1 et 600 minutes');
         }
     }

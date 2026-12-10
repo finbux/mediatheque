@@ -17,7 +17,7 @@ class Livre extends Document{
         parent::__construct($titre);
    }
 
-   #[Override]
+
    //On definit la classe abstraite
    public function type(): string
    {
