@@ -5,17 +5,17 @@ namespace Mediatheque\Model;
 use Mediatheque\Exception\DonneesInvalidesException;
 use Mediatheque\Exception\LimiteEmpruntsException;
 
+
 class Membre{
 
 //Déclaration du tableau des emprunts
 private array $emprunts = [];
 
-//Emprunt max par un membre
-public const MAX_EMPRUNTS = 3;
 
 public function __construct(
     private string $nom,
     private string $email,
+    private Profile $profile = Profile::Standard
     
 ){
     //On vérifie si le mail est valide
@@ -28,22 +28,22 @@ public function __construct(
 
 }
 
-public function ajouterEmprunt(Empruntable $e):void{
-    //On verifie si le tab emprunt ne comporte pas 3 éléments
-        if(count($this->emprunts) >= self::MAX_EMPRUNTS){
-             throw new LimiteEmpruntsException("Nombre maximum d'emprunts atteint.");
-        }
-
-        //On empreinte le document
-        $e->emprunter();
-        //On le rajoute au tableau
-        $this->emprunts[] = $e;
+public function ajouterEmprunt(Empruntable $doc):void{
+    //On verifie si le tab emprunt n'a pas atteint sa limite
+        if (!$this->peutEmprunter()) {
+        throw new LimiteEmpruntsException($this->profile->limiteEmprunt());
     }
 
-public function retirerEmprunt(Empruntable $e)
+        //On empreinte le document
+        $doc->emprunter();
+        //On le rajoute au tableau
+        $this->emprunts[] = $doc;
+    }
+
+public function retirerEmprunt(Empruntable $doc)
 {   
     //On recherche le docment dans le tableau
-    $index = array_search($e, $this->emprunts, true);
+    $index = array_search($doc, $this->emprunts, true);
 
     //Si il le trouve pas on avertit l'utilisateur
     if ($index === false) {
@@ -54,12 +54,13 @@ public function retirerEmprunt(Empruntable $e)
     //On remet les index dans l'ordre
     $this->emprunts = array_values($this->emprunts);
     //On met a jour le statut disponible
-    $e->rendre();
+    $doc->rendre();
 }
 
 public function peutEmprunter(): bool
 {
-    return $this->nombreEmprunts() < self::MAX_EMPRUNTS;
+        return $this->nombreEmprunts() < $this->profile->limiteEmprunt();
+
 }
 
 public function getEmprunts(): array{
@@ -72,6 +73,11 @@ public function nombreEmprunts(): int{
 
 public function getNom(): string{
     return $this->nom;
+}
+
+public function getProfile(): Profile
+{
+    return $this->profile;
 }
 
 }

@@ -18,7 +18,7 @@ class Bibliotheque{
     {
         if(!$membre->peutEmprunter())
             {
-                throw new LimiteEmpruntsException();
+                throw new LimiteEmpruntsException($membre->getProfile()->limiteEmprunt());
             }
 
         if(!$document->estDisponible())

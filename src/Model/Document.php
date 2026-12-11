@@ -2,8 +2,7 @@
 declare(strict_types=1);
 namespace Mediatheque\Model;
 
-use DateTimeInterface;
-use InvalidArgumentException;
+
 use Mediatheque\Exception\DocumentIndisponibleException;
 use Mediatheque\Exception\DonneesInvalidesException;
 use Mediatheque\Exception\EmpruntDejaRenduException;
