@@ -1,5 +1,5 @@
 <?php
-// À adapter à ton modèle (même logique que dans liste.php)
+
 $reference  = $document::PREFIXE . '-' . str_pad((string) $document->getId(), 3, '0', STR_PAD_LEFT);
 ?>
 
