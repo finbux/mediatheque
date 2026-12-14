@@ -33,6 +33,11 @@ class Dvd extends Document{
             . $this->dureeMinutes . ' min ' . $this->getStatut()->label();
     }
 
+    public function createur(): string
+    {
+    return $this->realisateur;
+    }
+
 
 
 

@@ -1,5 +1,5 @@
 <?php
-declare(strict_types=1);
+
 namespace Mediatheque\Model;
 
 
@@ -15,6 +15,8 @@ abstract class Document implements Empruntable{
 //protected bool $disponible = true;
 public Statut $statut = Statut::Disponible;
 public const DUREE_PRET = 0;
+private ?int $id = null;
+
 
 //On utilise le trait 
 use Horodate;
@@ -102,8 +104,20 @@ use Horodate;
             ),
         };
     }
+
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    public function setId(int $id): void
+    {
+        $this->id = $id;
+    }
+
+    
     //Fonction abstraite à definir dans les classes filles
     abstract public function type(): string;
-    
+    abstract public function createur(): string;
 
 }

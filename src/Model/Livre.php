@@ -39,4 +39,9 @@ class Livre extends Document{
         return $this->getTitre() . ' — ' . $this->auteur . ' ' . $this->getStatut()->label();
     }
 
+    public function createur(): string
+   {
+      return $this->auteur;
+   }
+
 }

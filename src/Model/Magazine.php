@@ -24,5 +24,9 @@ class Magazine extends Document{
     {
         return $this->getTitre() . ' n° ' . $this->numero . ' ' . $this->getStatut()->label();
     }
+    public function createur(): string
+    {
+        return '–';
+    }
 
 }
