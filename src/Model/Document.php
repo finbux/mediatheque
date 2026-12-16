@@ -111,6 +111,11 @@ use Horodate;
         $this->reference = $reference;
         $this->statut = $statut;
     }
+
+    public function getReference()
+    {
+        return $this->reference;
+    }
     
     //Fonction abstraite à definir dans les classes filles
     abstract public function type(): string;

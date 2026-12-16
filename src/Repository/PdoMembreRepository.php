@@ -55,8 +55,7 @@ class PdoMembreRepository implements MembreRepository
 
     private function inserer(Membre $m): void
     {
-        // Le calcul du numéro de carte et l'INSERT forment un seul bloc :
-        // si l'un échoue, rien n'est écrit en base.
+        
         $this->pdo->beginTransaction();
 
         try {
