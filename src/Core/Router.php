@@ -24,10 +24,9 @@ private array $routes = [];
         // On garde seulement le chemin : "/catalogue/3?page=2" devient "/catalogue/3"
         $chemin = parse_url($uri, PHP_URL_PATH) ?? '/';
 
-        // On retire le "/" final ("/catalogue/" devient "/catalogue"), sauf pour la racine
-        if ($chemin !== '/') {
-            $chemin = rtrim($chemin, '/');
-        }
+        if (!is_string($chemin) || $chemin === '') {
+            $chemin = '/';
+            }
 
         foreach ($this->routes as $route) {
             // La méthode HTTP doit correspondre (GET, POST...)
@@ -58,6 +57,6 @@ private array $routes = [];
 
         // Aucune route ne correspond : page 404
         http_response_code(404);
-        return '<h1>404 - Page introuvable</h1>';
+        return View::render('erreur/404',['titre' => 'Page introuvable']);
     }
 }

@@ -4,11 +4,12 @@ namespace Mediatheque\Model;
 
 class Magazine extends Document{
     public const DUREE_PRET = 3;
-    public const PREFIXE = "LIV";
+    public const PREFIXE = "MAG";
+    private int $numero;
 
-    public function __construct(string $titre,private int $numero){
+    public function __construct(string $titre,int $numero){
+        $this->numero = Validation::entierPositif($numero,"Le numéro");
         Parent::__construct($titre);
-
     }
 
     public function type(): string

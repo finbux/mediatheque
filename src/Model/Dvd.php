@@ -7,10 +7,14 @@ use Mediatheque\Exception\DonneesInvalidesException;
 class Dvd extends Document{
    public const DUREE_PRET = 7;
     public const PREFIXE = 'DVD';
+    private string $realisateur;
+    private int $dureeMinutes;
 
     //à l'instanciation on definir les champs suivants :
-	public function __construct(string $titre,private string $realisateur,private int $dureeMinutes)
+	public function __construct(string $titre,string $realisateur,int $dureeMinutes)
     {
+        $this->realisateur = Validation::texte($realisateur,"Le réalisateur");
+        $this->dureeMinutes = Validation::entierPositif($dureeMinutes,'La durée');
         //On doit definir titre à l'instanciation
         parent::__construct($titre);
 

@@ -10,7 +10,7 @@
 <body>
     <header>
         Médiathèque · 
-        <a href="/catalogue">Catalogue</a>
+        <a href="/">Catalogue</a>
     </header>
 
     <main>

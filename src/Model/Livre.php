@@ -8,13 +8,18 @@ class Livre extends Document{
    public const DUREE_PRET = 21;
    public const PREFIXE = 'LIV';
 
+   private string $auteur;
+   private string $isbn;
+
   //champs obligatoire lors de l'instanciation
    public function __construct(
     string $titre,
-    private string $auteur,
-    private string $isbn)
+    string $auteur,
+    string $isbn)
    {
-        parent::__construct($titre);
+      $this->auteur = Validation::texte($auteur,"L'auteur");
+      $this->isbn = Validation::isbn($isbn);
+      parent::__construct($titre);
    }
 
 

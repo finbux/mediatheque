@@ -4,8 +4,8 @@ namespace Mediatheque\Model;
 
 
 use Mediatheque\Exception\DocumentIndisponibleException;
+use Mediatheque\Exception\DocumentNonEmprunteException;
 use Mediatheque\Exception\DonneesInvalidesException;
-use Mediatheque\Exception\EmpruntDejaRenduException;
 
 //Classe abstraite qui ne peut pas etre instancier,
 //Les classes filles s'en serviront de base commune
@@ -13,8 +13,11 @@ abstract class Document implements Empruntable{
 
 //par défaut un document est disponible
 //protected bool $disponible = true;
-public Statut $statut = Statut::Disponible;
+private Statut $statut = Statut::Disponible;
 public const DUREE_PRET = 0;
+public const PREFIXE = '';
+private static array $compteurs = [];
+private string $reference;
 private ?int $id = null;
 
 
@@ -24,10 +27,10 @@ use Horodate;
 //Le titre est obligatoire à tout les documents
     public function __construct(private string $titre)
     {
-        if (trim($titre) === '') {
-                throw new DonneesInvalidesException('Le titre ne peut pas être vide.');
-            }
-        
+        $this->titre = Validation::texte($titre,"Le titre");
+        self::$compteurs[static::PREFIXE] = (self::$compteurs[static::PREFIXE] ?? 0) + 1;
+        $this->reference = sprintf('%s-%06d', static::PREFIXE, self::$compteurs[static::PREFIXE]);
+
             //Utilisation du trait horodate
          $this->initialiseDateCreation();
          
@@ -46,11 +49,11 @@ use Horodate;
     {
 
         if (!$this->statut->estEmprunte()){
-           // throw new EmpruntDejaRenduException();
+           throw new DocumentNonEmprunteException();
         }
 
         $this->statut = Statut::Disponible;
-        echo "Le livre a bien été rendu<br>";
+    
     }
 
     public function estDisponible() : bool
@@ -72,38 +75,25 @@ use Horodate;
         return static::DUREE_PRET;
     }
     
-    public static function depuisTableau(array $donnees): self{
-        $type = $donnees['type'] ?? 'Absent';
+    public static function depuisTableau(array $donnees): self
+    {
+    // Renvoie la valeur d'une colonne, ou lance une exception qui la nomme
+    $colonne = function (string $nom) use ($donnees) {
+        if (!isset($donnees[$nom])) {
+            throw new DonneesInvalidesException('Colonne manquante ou vide : ' . $nom);
+        }
 
-        return match($type){
-            'livre' => new Livre(
-            $donnees['titre'],
-            $donnees['auteur'],
-            $donnees['isbn']
-            ),
+        return $donnees[$nom];
+    };
 
-            'livre_numerique' => new LivreNumerique(
-            $donnees['titre'],
-            $donnees['auteur'],
-            $donnees['isbn']
-            ),
-
-            'dvd' => new Dvd(
-            $donnees['titre'],
-            $donnees['realisateur'],
-            $donnees['duree_minutes']
-            ),
-
-            'magazine' => new Magazine(
-                $donnees['titre'],
-                $donnees['numero']
-            ),
-
-            default => throw new DonneesInvalidesException(
-            'Type de document inconnu : ' . $type
-            ),
-        };
-    }
+    return match ($colonne('type')) {
+        'livre'           => new Livre($colonne('titre'), $colonne('createur'), $colonne('isbn')),
+        'livre_numerique' => new LivreNumerique($colonne('titre'), $colonne('createur'), $colonne('isbn')),
+        'dvd'             => new Dvd($colonne('titre'), $colonne('createur'), (int) $colonne('duree_minutes')),
+        'magazine'        => new Magazine($colonne('titre'), (int) $colonne('numero')),
+        default           => throw new DonneesInvalidesException('Type de document inconnu : ' . $donnees['type']),
+    };
+}
 
     public function getId(): ?int
     {
@@ -115,6 +105,12 @@ use Horodate;
         $this->id = $id;
     }
 
+    public function restaurer(int $id, string $reference, Statut $statut): void
+    {
+        $this->id = $id;
+        $this->reference = $reference;
+        $this->statut = $statut;
+    }
     
     //Fonction abstraite à definir dans les classes filles
     abstract public function type(): string;

@@ -23,18 +23,27 @@ class CatalogueController{
         $page = min($page,$nbPages);
         $documents = array_slice($tous,($page - 1)* self::PAR_PAGE, self::PAR_PAGE);
 
-        return View::render('catalogue/liste',compact('documents','page','nbPages'));
+        return View::render('catalogue/liste', [
+            'titre'     => 'Catalogue',
+            'documents' => $documents,
+            'page'      => $page,
+            'nbPages'   => $nbPages,
+        ]);
     }
 
-    public function fiche($id) :string{
-
+    public function fiche(int $id): string
+    {
         $document = $this->documents->trouver($id);
 
-        if($document === null){
+        if ($document === null) {
             http_response_code(404);
-            return View::render('erreur/404',[]);
+
+            return View::render('erreur/404', ['titre' => 'Page introuvable']);
         }
 
-        return View::render('catalogue/fiche',compact('document'));
+        return View::render('catalogue/fiche', [
+            'titre'    => $document->getTitre(),
+            'document' => $document,
+        ]);
     }
 }

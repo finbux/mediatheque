@@ -11,21 +11,41 @@ class Membre{
 //Déclaration du tableau des emprunts
 private array $emprunts = [];
 
+//Identité en base : vides tant que le membre n'est pas enregistré
+private ?int $id = null;
+private ?string $numeroCarte = null;
+
 
 public function __construct(
     private string $nom,
     private string $email,
     private Profile $profile = Profile::Standard
-    
+
 ){
     //On vérifie si le mail est valide
     if(!filter_var($email,FILTER_VALIDATE_EMAIL)){
         throw new DonneesInvalidesException("Mail invalide");
     }
-    if($nom == ''){
-        throw new DonneesInvalidesException("Le nom ne peut pas etre vide");
-    }
 
+    $this->nom = Validation::texte($nom, 'Le nom');
+
+}
+
+//Remet l'identité telle qu'elle est en base (utilisé par le repository)
+public function restaurer(int $id, string $numeroCarte): void
+{
+    $this->id = $id;
+    $this->numeroCarte = $numeroCarte;
+}
+
+public function getId(): ?int
+{
+    return $this->id;
+}
+
+public function getNumeroCarte(): ?string
+{
+    return $this->numeroCarte;
 }
 
 public function ajouterEmprunt(Empruntable $doc):void{
@@ -41,7 +61,7 @@ public function ajouterEmprunt(Empruntable $doc):void{
     }
 
 public function retirerEmprunt(Empruntable $doc)
-{   
+{
     //On recherche le docment dans le tableau
     $index = array_search($doc, $this->emprunts, true);
 
