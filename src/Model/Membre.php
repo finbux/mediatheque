@@ -100,4 +100,8 @@ public function getProfile(): Profile
     return $this->profile;
 }
 
+public function getEmail(): string{
+    return $this->email;
+}
+
 }
