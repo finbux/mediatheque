@@ -23,5 +23,10 @@ public function emprunter(): void
       return 'Livre numérique';
    }
 
+   public function estPartageable(): bool
+    {
+    return true;
+    }
+
 
 }

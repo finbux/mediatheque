@@ -4,6 +4,7 @@ namespace Mediatheque\Model;
 
 use Mediatheque\Exception\DonneesInvalidesException;
 use Mediatheque\Exception\LimiteEmpruntsException;
+use Mediatheque\Exception\LimiteDvdException;       
 
 
 class Membre{
@@ -37,6 +38,11 @@ public function restaurer(int $id, string $numeroCarte): void
     $this->id = $id;
     $this->numeroCarte = $numeroCarte;
 }
+/** Remet la liste des documents actuellement empruntés, telle qu'elle est en base (utilisé par le repository). */
+public function restaurerEmprunts(array $documents): void
+{
+    $this->emprunts = $documents;
+}
 
 public function getId(): ?int
 {
@@ -53,7 +59,9 @@ public function ajouterEmprunt(Empruntable $doc):void{
         if (!$this->peutEmprunter()) {
         throw new LimiteEmpruntsException($this->profile->limiteEmprunt());
     }
-
+    if ($doc instanceof Dvd && !$this->peutEmprunterDvd()) {
+    throw new LimiteDvdException($this->profile);
+}
         //On empreinte le document
         $doc->emprunter();
         //On le rajoute au tableau
@@ -81,6 +89,21 @@ public function peutEmprunter(): bool
 {
         return $this->nombreEmprunts() < $this->profile->limiteEmprunt();
 
+}
+
+public function nombreDvd(): int
+{
+    return count(array_filter($this->emprunts, fn($doc) => $doc instanceof Dvd));
+}
+
+public function peutEmprunterDvd(): bool
+{
+    return $this->nombreDvd() < $this->profile->limiteDvd();
+}
+
+public function changerProfil(Profile $profile): void
+{
+    $this->profile = $profile;
 }
 
 public function getEmprunts(): array{

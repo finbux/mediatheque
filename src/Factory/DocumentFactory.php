@@ -45,4 +45,49 @@ class DocumentFactory
 
         return $document;
     }
+
+    /**
+     * Fabrique un NOUVEAU document à partir du formulaire d'ajout ($_POST).
+     * Les constructeurs appliquent les règles du modèle : une donnée absurde lance DonneesInvalidesException.
+     */
+    public static function depuisFormulaire(array $donnees): Document
+    {
+        $texte = fn(string $cle): string => is_string($donnees[$cle] ?? null) ? trim($donnees[$cle]) : '';
+
+        // Un champ numérique arrive toujours sous forme de texte : on vérifie que c'est bien un entier
+        $entier = function (string $cle, string $libelle) use ($texte): int {
+            $valeur = $texte($cle);
+
+            if ($valeur === '') {
+                throw new DonneesInvalidesException($libelle . ' est obligatoire.');
+            }
+
+            $entier = filter_var($valeur, FILTER_VALIDATE_INT);
+            if ($entier === false) {
+                throw new DonneesInvalidesException($libelle . ' doit être un nombre entier.');
+            }
+
+            return $entier;
+        };
+
+        return match ($texte('type')) {
+            'livre'           => new Livre($texte('titre'), $texte('createur'), $texte('isbn')),
+            'livre_numerique' => new LivreNumerique($texte('titre'), $texte('createur'), $texte('isbn')),
+            'dvd'             => new Dvd($texte('titre'), $texte('createur'), $entier('duree_minutes', 'La durée')),
+            'magazine'        => new Magazine($texte('titre'), $entier('numero', 'Le numéro')),
+            default           => throw new DonneesInvalidesException('Choisissez un type de document.'),
+        };
+    }
+
+    /** Valeur de la colonne `type` (et du champ « type » du formulaire) correspondant à la classe de l'objet. */
+    public static function cle(Document $d): string
+    {
+        return match (true) {
+            $d instanceof LivreNumerique => 'livre_numerique',   // avant Livre, au cas où il en hérite
+            $d instanceof Livre          => 'livre',
+            $d instanceof Dvd            => 'dvd',
+            $d instanceof Magazine       => 'magazine',
+            default                      => throw new \LogicException('Type de document inconnu : ' . $d::class),
+        };
+    }
 }

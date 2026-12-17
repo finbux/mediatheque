@@ -11,6 +11,9 @@ use Mediatheque\Model\Membre;
  */
 interface MembreRepository
 {
+    /** @return Membre[] */
+    public function tous(): array;
+
     public function trouver(int $id): ?Membre;
 
     public function trouverParCarte(string $numero): ?Membre;

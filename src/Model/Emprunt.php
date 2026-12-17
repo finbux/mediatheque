@@ -7,17 +7,35 @@ use Mediatheque\Exception\EmpruntDejaRenduException;
 
 class Emprunt{
 
+    //Identité en base : vide tant que l'emprunt n'est pas relu depuis la table
+    private ?int $id = null;
+
     private ?DateTimeImmutable $dateRetour = null;
     private DateTimeImmutable $dateRetourPrevue;
 
 
-    
+
     public function __construct(
-        private Document $document, 
-        private Membre $membre, 
+        private Document $document,
+        private Membre $membre,
         private DateTimeImmutable $dateEmprunt)
     {
         $this->dateRetourPrevue = $dateEmprunt->modify('+'.$document->dureePret().' days');
+    }
+
+    //Remet l'emprunt tel qu'il est en base (utilisé par le repository).
+    //Le retour prévu est celui qui a été enregistré, pas recalculé :
+    //la durée de prêt du document a pu changer depuis.
+    public function restaurer(int $id, DateTimeImmutable $dateRetourPrevue, ?DateTimeImmutable $dateRetour): void
+    {
+        $this->id = $id;
+        $this->dateRetourPrevue = $dateRetourPrevue;
+        $this->dateRetour = $dateRetour;
+    }
+
+    public function getId(): ?int
+    {
+        return $this->id;
     }
 
      public function getDocument(): Document
@@ -28,9 +46,18 @@ class Emprunt{
     {
         return $this->membre;
     }
+    public function getDateEmprunt(): DateTimeImmutable
+    {
+        return $this->dateEmprunt;
+    }
     public function getDateRetourPrevue(): DateTimeImmutable
     {
         return $this->dateRetourPrevue;
+    }
+    //Date de retour effective : null tant que le document n'est pas rendu
+    public function getDateRetour(): ?DateTimeImmutable
+    {
+        return $this->dateRetour;
     }
     public function estEnCours():bool
     {

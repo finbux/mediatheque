@@ -1,13 +1,12 @@
 <?php
 // Chemin courant, pour repérer le lien actif dans la navigation
-$chemin = parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/';
 
 $liens = [
     '/'          => 'Accueil',
     '/catalogue' => 'Catalogue',
+    '/admin' => 'Admin'
 ];
 
-$actif = fn(string $href): bool => $href === '/' ? $chemin === '/' : str_starts_with($chemin, $href);
 ?>
 <!DOCTYPE html>
 <html lang="fr" class="h-full">
@@ -21,14 +20,14 @@ $actif = fn(string $href): bool => $href === '/' ? $chemin === '/' : str_starts_
     <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
     <style type="text/tailwindcss">
         @theme {
             --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
             --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
-            --color-encre: #14213d;   /* en-tête, titres, boutons */
-            --color-papier: #f6f7f9;  /* fond de page */
-            --color-cote: #1f5f8b;    /* accent : cotes et liens */
-        }
+            --color-encre: #14213d;   
+            --color-papier: #f6f7f9;  
+            --color-cote: #1f5f8b;    }
     </style>
 </head>
 <body class="flex min-h-full flex-col bg-papier font-sans text-slate-800 antialiased">
@@ -47,8 +46,7 @@ $actif = fn(string $href): bool => $href === '/' ? $chemin === '/' : str_starts_
             <nav aria-label="Navigation principale" class="flex gap-1 text-sm">
                 <?php foreach ($liens as $href => $texte): ?>
                     <a href="<?= $href ?>"
-                       <?= $actif($href) ? 'aria-current="page"' : '' ?>
-                       class="rounded-md px-3 py-2 transition-colors motion-reduce:transition-none hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white <?= $actif($href) ? 'bg-white/15 font-medium text-white' : 'text-white/80' ?>">
+                       class="rounded-md px-3 py-2 transition-colors motion-reduce:transition-none hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
                         <?= $texte ?>
                     </a>
                 <?php endforeach; ?>

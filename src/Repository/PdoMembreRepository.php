@@ -4,15 +4,14 @@ declare(strict_types=1);
 namespace Mediatheque\Repository;
 
 use Mediatheque\Exception\DonneesInvalidesException;
+use Mediatheque\Factory\DocumentFactory;
 use Mediatheque\Model\Membre;
+use Mediatheque\Model\Profile;
 use PDO;
 use PDOException;
 use Throwable;
 
-/**
- * Seule classe qui connaît le SQL de la table `membres`.
- * Toutes les requêtes sont préparées : aucune variable n'est jamais collée dans le SQL.
- */
+
 class PdoMembreRepository implements MembreRepository
 {
     // Format du numéro de carte : MQV-2026-00042
@@ -22,6 +21,18 @@ class PdoMembreRepository implements MembreRepository
     {
     }
 
+    /** @return Membre[] */
+    public function tous(): array
+    {
+        $st = $this->pdo->prepare('SELECT * FROM membres ORDER BY nom');
+        $st->execute();
+
+        return array_map(
+            fn(array $ligne) => $this->hydrater($ligne),
+            $st->fetchAll()
+        );
+    }
+
     public function trouver(int $id): ?Membre
     {
         $st = $this->pdo->prepare('SELECT * FROM membres WHERE id = :id');
@@ -29,7 +40,7 @@ class PdoMembreRepository implements MembreRepository
         $ligne = $st->fetch();
 
         // fetch() renvoie false quand aucune ligne ne correspond
-        return $ligne ? $this->hydrater($ligne) : null;
+        return $ligne ? $this->avecEmprunts($this->hydrater($ligne)) : null;
     }
 
     public function trouverParCarte(string $numero): ?Membre
@@ -38,7 +49,7 @@ class PdoMembreRepository implements MembreRepository
         $st->execute([':numero' => $numero]);
         $ligne = $st->fetch();
 
-        return $ligne ? $this->hydrater($ligne) : null;
+        return $ligne ? $this->avecEmprunts($this->hydrater($ligne)) : null;
     }
 
     /**
@@ -55,20 +66,22 @@ class PdoMembreRepository implements MembreRepository
 
     private function inserer(Membre $m): void
     {
-        
+        // Le calcul du numéro de carte et l'INSERT forment un seul bloc :
+        // si l'un échoue, rien n'est écrit en base.
         $this->pdo->beginTransaction();
 
         try {
             $numeroCarte = $this->prochaineCarte(date('Y'));
 
             $st = $this->pdo->prepare(
-                'INSERT INTO membres (numero_carte, nom, email)
-                 VALUES (:numero_carte, :nom, :email)'
+                'INSERT INTO membres (numero_carte, nom, email, profil)
+                 VALUES (:numero_carte, :nom, :email, :profil)'
             );
             $st->execute([
                 ':numero_carte' => $numeroCarte,
                 ':nom'          => $m->getNom(),
                 ':email'        => $m->getEmail(),
+                ':profil'       => $m->getProfile()->value,
             ]);
 
             $id = (int) $this->pdo->lastInsertId();
@@ -88,12 +101,13 @@ class PdoMembreRepository implements MembreRepository
     {
         // Le numéro de carte ne change jamais après la création
         $st = $this->pdo->prepare(
-            'UPDATE membres SET nom = :nom, email = :email WHERE id = :id'
+            'UPDATE membres SET nom = :nom, email = :email, profil = :profil WHERE id = :id'
         );
         try {
             $st->execute([
                 ':nom'   => $m->getNom(),
                 ':email' => $m->getEmail(),
+                ':profil' => $m->getProfile()->value,
                 ':id'    => $m->getId(),
             ]);
         } catch (PDOException $e) {
@@ -119,7 +133,6 @@ class PdoMembreRepository implements MembreRepository
 
     /**
      * Prochain numéro de carte pour une année : MQV-2026-00043 si le dernier est MQV-2026-00042.
-     * La numérotation repart de 00001 chaque année.
      */
     private function prochaineCarte(string $annee): string
     {
@@ -134,10 +147,32 @@ class PdoMembreRepository implements MembreRepository
         return sprintf('%s-%s-%05d', self::PREFIXE_CARTE, $annee, (int) $st->fetchColumn() + 1);
     }
 
+    /**
+     * Charge les documents actuellement empruntés par le membre (emprunts non rendus).
+     */
+    private function avecEmprunts(Membre $membre): Membre
+    {
+        $st = $this->pdo->prepare(
+            'SELECT d.*
+             FROM emprunts e
+             JOIN documents d ON d.id = e.document_id
+             WHERE e.membre_id = :membre_id AND e.rendu_le IS NULL
+             ORDER BY e.emprunte_le'
+        );
+        $st->execute([':membre_id' => $membre->getId()]);
+
+        $membre->restaurerEmprunts(array_map(
+            fn(array $ligne) => DocumentFactory::depuisLigne($ligne),
+            $st->fetchAll()
+        ));
+
+        return $membre;
+    }
+
     /** Transforme une ligne de la table en objet Membre. */
     private function hydrater(array $ligne): Membre
     {
-        $membre = new Membre($ligne['nom'], $ligne['email']);
+        $membre = new Membre($ligne['nom'], $ligne['email'], Profile::from($ligne['profil']));
 
         // On remet l'identité telle qu'elle est en base
         $membre->restaurer((int) $ligne['id'], $ligne['numero_carte']);

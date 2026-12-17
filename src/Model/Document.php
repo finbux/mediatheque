@@ -116,6 +116,11 @@ use Horodate;
     {
         return $this->reference;
     }
+
+    public function estPartageable(): bool
+    {
+        return false;
+    }
     
     //Fonction abstraite à definir dans les classes filles
     abstract public function type(): string;

@@ -42,6 +42,10 @@ class Dvd extends Document{
     return $this->realisateur;
     }
 
+    public function getDureeMinutes(): int{
+        return $this->dureeMinutes;
+    }
+
 
 
 

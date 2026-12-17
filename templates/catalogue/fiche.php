@@ -3,6 +3,18 @@
     Retour au catalogue
 </a>
 
+<?php if (!empty($flash)): ?>
+    <?php if ($flash['type'] === 'succes'): ?>
+        <div role="status" class="mt-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <?= htmlspecialchars($flash['message']) ?>
+        </div>
+    <?php else: ?>
+        <div role="alert" class="mt-4 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
+            <?= htmlspecialchars($flash['message']) ?>
+        </div>
+    <?php endif; ?>
+<?php endif; ?>
+
 <article class="mt-4 rounded-lg border border-slate-200 bg-white">
 
     <header class="border-b border-slate-200 px-6 py-6">
@@ -47,3 +59,26 @@
     </dl>
 
 </article>
+
+<section class="mt-6 rounded-lg border border-slate-200 bg-white p-6" aria-labelledby="titre-emprunt">
+    <h2 id="titre-emprunt" class="text-lg font-semibold text-encre">Emprunter ce document</h2>
+
+    <?php if ($document->estDisponible()): ?>
+        <form method="post" action="/catalogue/<?= (int) $document->getId() ?>/emprunter" class="mt-4 max-w-md">
+            <label for="carte" class="block text-sm font-medium text-slate-700">Numéro de carte du membre</label>
+            <input type="text" id="carte" name="carte" required maxlength="20"
+                   value="<?= htmlspecialchars((string) ($flash['carte'] ?? '')) ?>"
+                   autocomplete="off" spellcheck="false" placeholder="MQV-2026-00001"
+                   class="mt-1.5 block w-full rounded-md border border-slate-300 px-3 py-2 font-mono text-sm focus:border-cote focus:outline-2 focus:outline-cote">
+
+            <button type="submit"
+                    class="mt-4 inline-flex items-center rounded-md bg-encre px-5 py-3 text-sm font-medium text-white transition-colors motion-reduce:transition-none hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cote">
+                Emprunter
+            </button>
+        </form>
+    <?php else: ?>
+        <p class="mt-2 text-sm text-slate-600">
+            Ce document est actuellement emprunté. Il pourra être emprunté de nouveau après son retour.
+        </p>
+    <?php endif; ?>
+</section>
