@@ -51,6 +51,23 @@ $liens = [
                     </a>
                 <?php endforeach; ?>
             </nav>
+             <div class="flex items-center gap-2 text-sm">
+                <?php if (isset($_SESSION['utilisateur_id'])): ?>
+                    <form method="post" action="/deconnexion" class="flex items-center gap-2">
+                        <span class="hidden text-white/70 sm:inline"><?= htmlspecialchars($_SESSION['utilisateur_nom'] ?? '') ?></span>
+                        <button type="submit"
+                                class="rounded-md border border-white/30 px-3 py-2 text-white/90 transition-colors motion-reduce:transition-none hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                            Se déconnecter
+                        </button>
+                    </form>
+                <?php else: ?>
+                    <a href="/connexion"
+                       class="rounded-md border border-white/30 px-3 py-2 text-white/90 transition-colors motion-reduce:transition-none hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+                        Connexion
+                    </a>
+                <?php endif; ?>
+            </div>
+
         </div>
     </header>
 

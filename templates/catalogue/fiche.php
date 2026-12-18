@@ -63,7 +63,13 @@
 <section class="mt-6 rounded-lg border border-slate-200 bg-white p-6" aria-labelledby="titre-emprunt">
     <h2 id="titre-emprunt" class="text-lg font-semibold text-encre">Emprunter ce document</h2>
 
-    <?php if ($document->estDisponible()): ?>
+    <?php if (!isset($_SESSION['utilisateur_id'])): ?>
+        <p class="mt-2 text-sm text-slate-600">
+            L'enregistrement d'un emprunt est réservé au personnel.
+            <a href="/connexion"
+               class="text-cote underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cote">Se connecter</a>
+        </p>
+    <?php elseif ($document->estDisponible()): ?>
         <form method="post" action="/catalogue/<?= (int) $document->getId() ?>/emprunter" class="mt-4 max-w-md">
             <label for="carte" class="block text-sm font-medium text-slate-700">Numéro de carte du membre</label>
             <input type="text" id="carte" name="carte" required maxlength="20"

@@ -2,6 +2,8 @@
 declare(strict_types=1);
 ini_set('display_errors', '0');
 
+session_start();   // permet de se souvenir de l'utilisateur connecté d'une page à l'autre
+
 require __DIR__ . '/../vendor/autoload.php';
 
 use Mediatheque\Core\Router;
@@ -16,6 +18,9 @@ use Mediatheque\Repository\PdoMembreRepository;
 use Mediatheque\Repository\PdoEmpruntRepository;
 use Mediatheque\Controller\EmpruntController;
 use Mediatheque\Service\Bibliotheque;
+use Mediatheque\Controller\AuthController;
+use Mediatheque\Repository\PdoUtilisateurRepository;
+use Mediatheque\Repository\PdoStatistiquesRepository;
 
 
 
@@ -36,12 +41,23 @@ $empruntController = new EmpruntController($documents, $membres, $bibliotheque);
 $emprunts = new PdoEmpruntRepository($pdo);
 $adminEmpruntController = new AdminEmpruntController($emprunts, $bibliotheque);
 
+$authController = new AuthController(new PdoUtilisateurRepository($pdo));
+$statistiques = new PdoStatistiquesRepository($pdo);
+
+
 
 $routeur = new Router();
 
+$routeur->ajouter('GET',  '/connexion',   fn() => $authController->formulaire());
+$routeur->ajouter('POST', '/connexion',   fn() => $authController->connecter());
+$routeur->ajouter('POST', '/deconnexion', fn() => $authController->deconnecter());
 $routeur->ajouter('GET', '/catalogue/{id}',fn(int $id)=> $catalogue->fiche($id) );
 $routeur->ajouter('GET', '/catalogue', fn() => $catalogue->liste());
-$routeur->ajouter('GET', '/', fn() => View::render('accueil',['titre' => 'Accueil']));
+// Le résumé n'est calculé (et affiché) que pour un membre du personnel connecté
+$routeur->ajouter('GET', '/', fn() => View::render('accueil', [
+    'titre' => 'Accueil',
+    'stats' => isset($_SESSION['utilisateur_id']) ? $statistiques->resume(new DateTimeImmutable('today')) : null,
+]));
 $routeur->ajouter('GET', '/admin', fn() => View::render('admin/accueil',['titre' => 'Administration']));
 $routeur->ajouter('POST', '/admin/membres/nouveau', fn() => $membreController->creer());
 $routeur->ajouter('GET',  '/admin/membres/nouveau', fn() => $membreController->nouveau());
@@ -61,7 +77,15 @@ $routeur->ajouter('GET', '/admin/retards', fn() => $adminEmpruntController->reta
 $routeur->ajouter('POST', '/admin/membres/{id}/profil', fn(int $id) => $membreController->changerProfil($id));
 
 
-$chemin = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+// Protection : l'administration et l'enregistrement d'un emprunt demandent d'être connecté
+$chemin = (string) parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$estProtege = str_starts_with($chemin, '/admin')
+    || preg_match('#^/catalogue/[0-9]+/emprunter$#', $chemin) === 1;
+
+if ($estProtege && !isset($_SESSION['utilisateur_id'])) {
+    header('Location: /connexion', true, 303);
+    exit;
+}
 
 echo $routeur->repartir($_SERVER['REQUEST_METHOD'], $_SERVER['REQUEST_URI']);
 }

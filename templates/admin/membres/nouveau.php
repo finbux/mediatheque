@@ -6,7 +6,7 @@
     </a>
 
     <h1 class="mt-4 text-3xl font-semibold tracking-tight text-encre">Ajouter un membre</h1>
-    <p class="mt-1 text-sm text-slate-600">Renseignez le nom et l'adresse e-mail du nouveau membre.</p>
+    <p class="mt-1 text-sm text-slate-600">Renseignez le nom, l'adresse e-mail et le profil d'abonnement du nouveau membre.</p>
 
     <?php if (!empty($erreur)): ?>
         <div role="alert" class="mt-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
@@ -31,6 +31,25 @@
                    required maxlength="255" autocomplete="email"
                    class="mt-1.5 block w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-cote focus:outline-2 focus:outline-cote">
         </div>
+
+        <fieldset class="mt-5">
+            <legend class="block text-sm font-medium text-slate-700">Profil d'abonnement</legend>
+            <div class="mt-2 space-y-2">
+                <?php foreach ($profils as $p): ?>
+                    <label class="flex cursor-pointer items-start gap-3 rounded-md border border-slate-300 px-3 py-3 text-sm has-[:checked]:border-cote has-[:checked]:bg-sky-50 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-cote">
+                        <input type="radio" name="profil" value="<?= $p->value ?>"
+                               <?= $profil === $p->value ? 'checked' : '' ?> required
+                               class="mt-0.5 size-4 accent-cote">
+                        <span>
+                            <span class="block font-medium text-encre"><?= htmlspecialchars($p->libelleComplet()) ?></span>
+                            <span class="block text-slate-600">
+                                <?= $p->limiteEmprunt() ?> emprunts en même temps, dont <?= $p->limiteDvd() ?> DVD
+                            </span>
+                        </span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        </fieldset>
 
         <p class="mt-5 text-sm text-slate-600">
             Le numéro de carte est attribué automatiquement à l'enregistrement.

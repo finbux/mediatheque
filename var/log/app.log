@@ -25,3 +25,7 @@
 [2026-12-17T15:12:33+00:00] TypeError : exit(): Argument #1 ($status) must be of type string|int, array given (/Applications/MAMP/htdocs/mediatheque/src/Controller/MembreController.php:33)
 [2026-12-17T15:14:41+00:00] TypeError : htmlspecialchars(): Argument #1 ($string) must be of type string, Mediatheque\Model\Profile given (/Applications/MAMP/htdocs/mediatheque/templates/admin/membres/liste.php:71)
 [2026-12-17T15:15:16+00:00] Error : Object of class Mediatheque\Model\Profile could not be converted to string (/Applications/MAMP/htdocs/mediatheque/templates/admin/membres/liste.php:71)
+[2026-12-18T08:26:08+00:00] Error : Call to undefined function est_connecte() (/Applications/MAMP/htdocs/mediatheque/templates/layout.php:55)
+[2026-12-18T08:26:13+00:00] Error : Call to undefined function est_connecte() (/Applications/MAMP/htdocs/mediatheque/templates/layout.php:55)
+[2026-12-18T08:35:39+00:00] Error : Value of type null is not callable (/Applications/MAMP/htdocs/mediatheque/templates/layout.php:57)
+[2026-12-18T08:40:54+00:00] Error : Call to undefined function cwwsrf_champ() (/Applications/MAMP/htdocs/mediatheque/templates/layout.php:57)
